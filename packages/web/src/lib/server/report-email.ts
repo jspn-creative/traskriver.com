@@ -94,10 +94,9 @@ function minifiedDiagnostics(raw: string) {
 	}
 }
 
-/** Outer padding and card radius. The outer radius is their sum, so both corners share one center and the gap stays even. */
 const OUTER_PADDING = 24;
 const CARD_RADIUS = 8;
-const OUTER_RADIUS = OUTER_PADDING + CARD_RADIUS;
+const OUTER_RADIUS = 9;
 
 type ReportEmailInput = { data: ProblemReport; hostname: string; receivedAt: Date };
 
