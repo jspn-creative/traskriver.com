@@ -1,4 +1,5 @@
 import type { ProblemReport } from "#lib/problem-report";
+import { buildReportEmail } from "./report-email";
 
 export type ReportEnv = {
 	EMAIL?: SendEmail;
@@ -62,17 +63,7 @@ export function reportRecipients(env: ReportEnv, hostname: string) {
 	return { to, cc: production && cc ? cc : undefined };
 }
 
-/** Pretty-prints the client diagnostics. Text that is not valid JSON is passed through as is, because the email is plain text. */
-function formatDiagnostics(raw: string) {
-	if (!raw) return "(none sent)";
-	try {
-		return JSON.stringify(JSON.parse(raw), null, 2);
-	} catch {
-		return raw;
-	}
-}
-
-/** Verifies the Turnstile token, then emails the report as plain text. Report text never reaches the logs. */
+/** Verifies the Turnstile token, then emails the report as plain text with an HTML alternative. Report text never reaches the logs. */
 export async function sendProblemReport(
 	data: ProblemReport,
 	services: ReportServices,
@@ -116,18 +107,7 @@ export async function sendProblemReport(
 			to,
 			...(cc ? { cc } : {}),
 			...(email ? { replyTo: email } : {}),
-			subject: `Trask River problem report · ${data.kind}`,
-			text: [
-				`New problem report from ${services.hostname}`,
-				"",
-				`Problem: ${data.kind}`,
-				`Reply email: ${email ?? "(not given)"}`,
-				"",
-				data.message || "(no details given)",
-				"",
-				"--- Diagnostics (collected automatically in the visitor’s browser) ---",
-				formatDiagnostics(data.diagnostics),
-			].join("\n"),
+			...buildReportEmail({ data, hostname: services.hostname, receivedAt: new Date() }),
 		});
 		// The message ID finds the send in the Email Sending dashboard. Report text never reaches the logs.
 		console.info("Problem report sent", { messageId: sent?.messageId ?? null, cc: !!cc });
