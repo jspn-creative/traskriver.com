@@ -1,9 +1,9 @@
-import { form, getRequestEvent } from '$app/server';
-import { dev } from '$app/env';
-import { REPORT_CC, TURNSTILE_SECRET } from '$app/env/private';
-import { env } from 'cloudflare:workers';
-import { problemReportSchema } from '#lib/problem-report';
-import { sendProblemReport } from '#lib/server/problem-report';
+import { form, getRequestEvent } from "$app/server";
+import { dev } from "$app/env";
+import { REPORT_CC, TURNSTILE_SECRET } from "$app/env/private";
+import { env } from "cloudflare:workers";
+import { problemReportSchema } from "#lib/problem-report";
+import { sendProblemReport } from "#lib/server/problem-report";
 
 export const reportProblem = form(problemReportSchema, async (data) => {
 	const event = getRequestEvent();
@@ -14,11 +14,11 @@ export const reportProblem = form(problemReportSchema, async (data) => {
 			REPORT_TO: env.REPORT_TO,
 			REPORT_PRODUCTION_HOST: env.REPORT_PRODUCTION_HOST,
 			TURNSTILE_SECRET,
-			REPORT_CC
+			REPORT_CC,
 		},
 		hostname: event.url.hostname,
 		remoteip: event.getClientAddress(),
 		fetch: event.fetch,
-		dev
+		dev,
 	});
 });

@@ -5,8 +5,8 @@ export type OverflowState = {
 	overflowBottom: boolean;
 };
 
-export type FadeAxis = 'x' | 'y' | 'both';
-export type FadeSides = 'both' | 'start' | 'end';
+export type FadeAxis = "x" | "y" | "both";
+export type FadeSides = "both" | "start" | "end";
 
 export type OverflowCheckOptions = {
 	axis: FadeAxis;
@@ -29,37 +29,37 @@ export type OverflowFadeOptions = {
 	scrollSource?: HTMLElement | ((element: HTMLElement) => HTMLElement | null);
 };
 
-type Edge = 'top' | 'bottom' | 'left' | 'right';
+type Edge = "top" | "bottom" | "left" | "right";
 type EdgeFlags = Record<Edge, boolean>;
 
-const STYLE_ATTR = 'data-overflow-fade-styles';
+const STYLE_ATTR = "data-overflow-fade-styles";
 const THROTTLE_MS = 100;
 const FADE_TRANSITION_MS = 400;
 const DEFAULT_FADE_PERCENT = 10;
 
-function activeEdges(axis: FadeAxis, sides: FadeSides = 'both'): EdgeFlags {
-	const wantY = axis === 'y' || axis === 'both';
-	const wantX = axis === 'x' || axis === 'both';
-	const checkStart = sides !== 'end';
-	const checkEnd = sides !== 'start';
+function activeEdges(axis: FadeAxis, sides: FadeSides = "both"): EdgeFlags {
+	const wantY = axis === "y" || axis === "both";
+	const wantX = axis === "x" || axis === "both";
+	const checkStart = sides !== "end";
+	const checkEnd = sides !== "start";
 	return {
 		top: wantY && checkStart,
 		bottom: wantY && checkEnd,
 		left: wantX && checkStart,
-		right: wantX && checkEnd
+		right: wantX && checkEnd,
 	};
 }
 
 function checkOverflow(
 	element: HTMLElement,
 	axis: FadeAxis,
-	sides: FadeSides = 'both'
+	sides: FadeSides = "both",
 ): OverflowState {
 	const state: OverflowState = {
 		overflowLeft: false,
 		overflowRight: false,
 		overflowTop: false,
-		overflowBottom: false
+		overflowBottom: false,
 	};
 	const edges = activeEdges(axis, sides);
 	if (edges.top) state.overflowTop = Math.floor(element.scrollTop) > 0;
@@ -68,8 +68,7 @@ function checkOverflow(
 			Math.round(element.clientHeight + element.scrollTop) < element.scrollHeight;
 	if (edges.left) state.overflowLeft = Math.floor(element.scrollLeft) > 0;
 	if (edges.right)
-		state.overflowRight =
-			Math.round(element.clientWidth + element.scrollLeft) < element.scrollWidth;
+		state.overflowRight = Math.round(element.clientWidth + element.scrollLeft) < element.scrollWidth;
 	return state;
 }
 
@@ -110,7 +109,7 @@ function throttle<T extends unknown[]>(delay: number, func: (...args: T) => void
 				lastExecTime = Date.now();
 				timeoutId = null;
 			},
-			delay - (currentTime - lastExecTime)
+			delay - (currentTime - lastExecTime),
 		);
 	}
 
@@ -123,12 +122,12 @@ function throttle<T extends unknown[]>(delay: number, func: (...args: T) => void
 }
 
 function createOverflowChecker(element: HTMLElement, options: OverflowCheckOptions) {
-	const { axis, sides = 'both', onOverflow } = options;
+	const { axis, sides = "both", onOverflow } = options;
 
 	const handleOverflowCheck = () => {
 		const state = checkOverflow(element, axis, sides);
 		onOverflow?.(state);
-		element.dispatchEvent(new CustomEvent<OverflowState>('overflow', { detail: state }));
+		element.dispatchEvent(new CustomEvent<OverflowState>("overflow", { detail: state }));
 	};
 
 	const throttledCheck = throttle(THROTTLE_MS, handleOverflowCheck);
@@ -140,7 +139,7 @@ function createOverflowChecker(element: HTMLElement, options: OverflowCheckOptio
 	const resizeObserver = new ResizeObserver(throttledCheck);
 	resizeObserver.observe(element);
 
-	element.addEventListener('scroll', scrollCheck, { passive: true });
+	element.addEventListener("scroll", scrollCheck, { passive: true });
 	queueMicrotask(handleOverflowCheck);
 
 	return {
@@ -149,17 +148,17 @@ function createOverflowChecker(element: HTMLElement, options: OverflowCheckOptio
 			scrollCheck.cancel();
 			mutationObserver.disconnect();
 			resizeObserver.disconnect();
-			element.removeEventListener('scroll', scrollCheck);
-		}
+			element.removeEventListener("scroll", scrollCheck);
+		},
 	};
 }
 
 function ensureMaskStyles() {
-	if (typeof document === 'undefined') return;
+	if (typeof document === "undefined") return;
 	if (document.querySelector(`style[${STYLE_ATTR}]`)) return;
 
-	const styleElement = document.createElement('style');
-	styleElement.setAttribute(STYLE_ATTR, '');
+	const styleElement = document.createElement("style");
+	styleElement.setAttribute(STYLE_ATTR, "");
 	styleElement.textContent = `
 		@property --fade-top {
 			syntax: '<number>';
@@ -188,16 +187,16 @@ function ensureMaskStyles() {
 function setupMaskCSS(element: HTMLElement, axis: FadeAxis, animate = true) {
 	ensureMaskStyles();
 
-	element.style.setProperty('--fade-top', '0');
-	element.style.setProperty('--fade-bottom', '100');
-	element.style.setProperty('--fade-left', '0');
-	element.style.setProperty('--fade-right', '100');
+	element.style.setProperty("--fade-top", "0");
+	element.style.setProperty("--fade-bottom", "100");
+	element.style.setProperty("--fade-left", "0");
+	element.style.setProperty("--fade-right", "100");
 	// Driven masks update on every scroll frame via rAF, so transitioning the
 	// custom properties would lag a full animation behind the scroll position and
 	// repaint the whole masked layer each frame. Track scroll 1:1 instead.
 	element.style.transition = animate
 		? `--fade-top ${FADE_TRANSITION_MS}ms ease-out, --fade-bottom ${FADE_TRANSITION_MS}ms ease-out, --fade-left ${FADE_TRANSITION_MS}ms ease-out, --fade-right ${FADE_TRANSITION_MS}ms ease-out`
-		: 'none';
+		: "none";
 
 	const vertical = `linear-gradient(to bottom,
 		transparent 0%,
@@ -210,20 +209,20 @@ function setupMaskCSS(element: HTMLElement, axis: FadeAxis, animate = true) {
 		black calc(var(--fade-right) * 1%),
 		transparent 100%)`;
 
-	if (axis === 'both') {
+	if (axis === "both") {
 		const gradient = `${vertical}, ${horizontal}`;
 		element.style.maskImage = gradient;
 		element.style.webkitMaskImage = gradient;
-		element.style.setProperty('mask-composite', 'intersect');
-		element.style.setProperty('-webkit-mask-composite', 'source-in');
+		element.style.setProperty("mask-composite", "intersect");
+		element.style.setProperty("-webkit-mask-composite", "source-in");
 		return;
 	}
 
-	const gradient = axis === 'y' ? vertical : horizontal;
+	const gradient = axis === "y" ? vertical : horizontal;
 	element.style.maskImage = gradient;
 	element.style.webkitMaskImage = gradient;
-	element.style.removeProperty('mask-composite');
-	element.style.removeProperty('-webkit-mask-composite');
+	element.style.removeProperty("mask-composite");
+	element.style.removeProperty("-webkit-mask-composite");
 }
 
 function proportionalFade(offset: number, range: number, max: number): number {
@@ -237,7 +236,7 @@ function updateMaskFades(
 	axis: FadeAxis,
 	sides: FadeSides,
 	fadePercent: number,
-	cache?: Map<string, string>
+	cache?: Map<string, string>,
 ) {
 	const edges = activeEdges(axis, sides);
 	// Scroll metrics come from the source, but the gradient stops are percentages
@@ -257,13 +256,13 @@ function updateMaskFades(
 	};
 
 	if (edges.top)
-		set('--fade-top', proportionalFade(source.scrollTop, fadeRangeY, fadePercent * scaleY));
+		set("--fade-top", proportionalFade(source.scrollTop, fadeRangeY, fadePercent * scaleY));
 	if (edges.bottom)
-		set('--fade-bottom', 100 - proportionalFade(scrollBottom, fadeRangeY, fadePercent * scaleY));
+		set("--fade-bottom", 100 - proportionalFade(scrollBottom, fadeRangeY, fadePercent * scaleY));
 	if (edges.left)
-		set('--fade-left', proportionalFade(source.scrollLeft, fadeRangeX, fadePercent * scaleX));
+		set("--fade-left", proportionalFade(source.scrollLeft, fadeRangeX, fadePercent * scaleX));
 	if (edges.right)
-		set('--fade-right', 100 - proportionalFade(scrollRight, fadeRangeX, fadePercent * scaleX));
+		set("--fade-right", 100 - proportionalFade(scrollRight, fadeRangeX, fadePercent * scaleX));
 }
 
 function px(value: number): string {
@@ -278,22 +277,22 @@ function px(value: number): string {
  * target box, which scroll out of view on tall content and leave no visible fade.
  */
 function drivenAxisGradient(
-	direction: 'to bottom' | 'to right',
+	direction: "to bottom" | "to right",
 	viewportStart: number,
 	viewportSize: number,
 	targetSize: number,
 	band: number,
 	fadeStart: boolean,
-	fadeEnd: boolean
+	fadeEnd: boolean,
 ): string {
 	const viewportEnd = viewportStart + viewportSize;
 	const startFade = fadeStart ? Math.min(band, Math.max(0, viewportStart)) : 0;
 	const endFade = fadeEnd ? Math.min(band, Math.max(0, targetSize - viewportEnd)) : 0;
 	const stops = fadeStart
 		? [`transparent ${px(viewportStart)}`, `black ${px(viewportStart + startFade)}`]
-		: ['black 0px'];
+		: ["black 0px"];
 	if (fadeEnd) stops.push(`black ${px(viewportEnd - endFade)}`, `transparent ${px(viewportEnd)}`);
-	return `linear-gradient(${direction}, ${stops.join(', ')})`;
+	return `linear-gradient(${direction}, ${stops.join(", ")})`;
 }
 
 function updateDrivenMask(
@@ -302,7 +301,7 @@ function updateDrivenMask(
 	axis: FadeAxis,
 	sides: FadeSides,
 	fadePercent: number,
-	cache?: Map<string, string>
+	cache?: Map<string, string>,
 ) {
 	const edges = activeEdges(axis, sides);
 	const targetRect = target.getBoundingClientRect();
@@ -311,34 +310,34 @@ function updateDrivenMask(
 	const bandX = (source.clientWidth * fadePercent) / 100;
 
 	const gradients: string[] = [];
-	if (axis !== 'x')
+	if (axis !== "x")
 		gradients.push(
 			drivenAxisGradient(
-				'to bottom',
+				"to bottom",
 				sourceRect.top - targetRect.top,
 				source.clientHeight,
 				targetRect.height,
 				bandY,
 				edges.top,
-				edges.bottom
-			)
+				edges.bottom,
+			),
 		);
-	if (axis !== 'y')
+	if (axis !== "y")
 		gradients.push(
 			drivenAxisGradient(
-				'to right',
+				"to right",
 				sourceRect.left - targetRect.left,
 				source.clientWidth,
 				targetRect.width,
 				bandX,
 				edges.left,
-				edges.right
-			)
+				edges.right,
+			),
 		);
 
-	const mask = gradients.join(', ');
-	if (cache?.get('mask') === mask) return;
-	cache?.set('mask', mask);
+	const mask = gradients.join(", ");
+	if (cache?.get("mask") === mask) return;
+	cache?.set("mask", mask);
 	target.style.maskImage = mask;
 	target.style.webkitMaskImage = mask;
 }
@@ -355,13 +354,12 @@ export function isOverflowing(options: OverflowCheckOptions) {
 export function overflowFade(options: OverflowFadeOptions) {
 	return (element: HTMLElement) => {
 		const axis = options.axis;
-		const sides = options.sides ?? 'both';
+		const sides = options.sides ?? "both";
 		const fadePercent = options.fadePercent ?? DEFAULT_FADE_PERCENT;
 		const originalStyle = element.style.cssText;
 		const driven = options.scrollSource !== undefined;
 		const resolveSource = (): HTMLElement => {
-			if (typeof options.scrollSource === 'function')
-				return options.scrollSource(element) ?? element;
+			if (typeof options.scrollSource === "function") return options.scrollSource(element) ?? element;
 			return options.scrollSource ?? element;
 		};
 
@@ -371,7 +369,7 @@ export function overflowFade(options: OverflowFadeOptions) {
 			const { destroy } = createOverflowChecker(element, {
 				axis,
 				sides,
-				onOverflow: () => updateMaskFades(element, element, axis, sides, fadePercent)
+				onOverflow: () => updateMaskFades(element, element, axis, sides, fadePercent),
 			});
 
 			return () => {
@@ -385,14 +383,13 @@ export function overflowFade(options: OverflowFadeOptions) {
 		// observer churn during enter animations and font loads from invalidating
 		// styles when the values have not changed.
 		const cache = new Map<string, string>();
-		const update = () =>
-			updateDrivenMask(element, resolveSource(), axis, sides, fadePercent, cache);
+		const update = () => updateDrivenMask(element, resolveSource(), axis, sides, fadePercent, cache);
 
 		const throttledUpdate = throttle(THROTTLE_MS, update);
 		const scrollUpdate = rafThrottle(update);
 		const scrollTarget = resolveSource();
 
-		scrollTarget.addEventListener('scroll', scrollUpdate, { passive: true });
+		scrollTarget.addEventListener("scroll", scrollUpdate, { passive: true });
 
 		const mutationObserver = new MutationObserver(throttledUpdate);
 		mutationObserver.observe(element, { childList: true, subtree: true });
@@ -408,7 +405,7 @@ export function overflowFade(options: OverflowFadeOptions) {
 			scrollUpdate.cancel();
 			mutationObserver.disconnect();
 			resizeObserver.disconnect();
-			scrollTarget.removeEventListener('scroll', scrollUpdate);
+			scrollTarget.removeEventListener("scroll", scrollUpdate);
 			element.style.cssText = originalStyle;
 		};
 	};

@@ -143,7 +143,7 @@
 	{#if field.type === "range" || field.type === "number"}
 		<div class="control">
 			{#if field.type === "range"}
-				<input type="range" aria-label={field.label} min={field.min} max={field.max} step={field.step} value={value} style:--p={percent(field, value as number)} oninput={(event) => set(event.currentTarget.valueAsNumber)} />
+				<input type="range" aria-label={field.label} min={field.min} max={field.max} step={field.step} {value} style:--p={percent(field, value as number)} oninput={(event) => set(event.currentTarget.valueAsNumber)} />
 			{/if}
 			<input {id} class={["field", field.type === "range" && "num"]} type="number" min={field.min} max={field.max} step={field.step} value={(value as number).toFixed(decimals(field.step))} onchange={(event) => set(event.currentTarget.valueAsNumber)} />
 		</div>
@@ -239,7 +239,18 @@
 				</div>
 			</section>
 		{:else}
-			<button type="button" class="pill" aria-expanded="false" aria-label={`Expand variants panel, ${groups.length} ${groups.length === 1 ? "group" : "groups"}; arrow keys move it`} title="Expand (Esc)" onpointerdown={startDrag} onpointermove={moveDrag} onpointerup={endDrag} onpointercancel={endDrag} onkeydown={nudge} onclick={onPillClick}>
+			<button
+				type="button"
+				class="pill"
+				aria-expanded="false"
+				aria-label={`Expand variants panel, ${groups.length} ${groups.length === 1 ? "group" : "groups"}; arrow keys move it`}
+				title="Expand (Esc)"
+				onpointerdown={startDrag}
+				onpointermove={moveDrag}
+				onpointerup={endDrag}
+				onpointercancel={endDrag}
+				onkeydown={nudge}
+				onclick={onPillClick}>
 				<span class="dot" aria-hidden="true"></span>
 				<span>{groups.length}</span>
 				<svg width="10" height="10" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 4 4 4-4 4" /></svg>
@@ -439,7 +450,7 @@
 	}
 
 	.field {
-		@apply h-6 min-w-0 flex-1 rounded-md border border-transparent px-2 font-mono text-[11px]/none outline-none transition-colors duration-150;
+		@apply h-6 min-w-0 flex-1 rounded-md border border-transparent px-2 font-mono text-[11px]/none transition-colors duration-150 outline-none;
 		color: var(--ink);
 		background-color: var(--field);
 

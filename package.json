@@ -1,13 +1,13 @@
 {
 	"name": "traskriver",
-	"private": true,
 	"version": "1.0.0",
-	"type": "module",
+	"private": true,
 	"workspaces": [
 		"packages/web",
 		"packages/shared",
 		"packages/stream"
 	],
+	"type": "module",
 	"scripts": {
 		"dev": "vp run -F @traskriver/web dev",
 		"dev:stream": "vp run -F @traskriver/stream dev",

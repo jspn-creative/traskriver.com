@@ -19,11 +19,21 @@ export type FieldSpec =
 	  };
 export type FieldSchema = Record<string, FieldSpec>;
 
-type Widen<T> = T extends number ? number : T extends boolean ? boolean : T extends string ? string : never;
-export type SchemaValues<F extends FieldSchema> = { [K in keyof F]: F[K] extends { value: infer V } ? Widen<V> : Widen<F[K]> };
+type Widen<T> = T extends number
+	? number
+	: T extends boolean
+		? boolean
+		: T extends string
+			? string
+			: never;
+export type SchemaValues<F extends FieldSchema> = {
+	[K in keyof F]: F[K] extends { value: infer V } ? Widen<V> : Widen<F[K]>;
+};
 
 /** Preset names alone, or names mapped to the field values they set over the schema defaults. */
-export type PresetList<F extends FieldSchema> = readonly string[] | Record<string, Partial<SchemaValues<F>>>;
+export type PresetList<F extends FieldSchema> =
+	| readonly string[]
+	| Record<string, Partial<SchemaValues<F>>>;
 export type PresetName<P> = P extends readonly string[] ? P[number] : keyof P & string;
 
 export interface Field {
@@ -72,7 +82,8 @@ export function tabOf(group: VariantGroup) {
 function fieldType(spec: Exclude<FieldSpec, FieldValue>): Field["type"] {
 	if (spec.options) return "select";
 	if (typeof spec.value === "boolean") return "toggle";
-	if (typeof spec.value === "number") return Number.isFinite(spec.min) && Number.isFinite(spec.max) ? "range" : "number";
+	if (typeof spec.value === "number")
+		return Number.isFinite(spec.min) && Number.isFinite(spec.max) ? "range" : "number";
 	return /^#[\da-f]{6}$/i.test(spec.value) ? "color" : "text";
 }
 
@@ -80,9 +91,28 @@ function normalizeField(key: string, input: FieldSpec): Field {
 	const spec = typeof input === "object" ? input : { value: input };
 	const type = fieldType(spec);
 	const { min, max, value } = spec;
-	const step = spec.step ?? (type === "range" ? 10 ** Math.floor(Math.log10((max! - min!) / 100)) : Number.isInteger(value) ? 1 : 0.01);
-	const options = spec.options && (Array.isArray(spec.options) ? spec.options.map((option) => ({ label: String(option), value: option })) : Object.entries(spec.options).map(([label, option]) => ({ label, value: option })));
-	return { key, type, value, min, max, step, options, label: spec.label ?? key.replace(/([a-z\d])([A-Z])/g, "$1 $2").toLowerCase() };
+	const step =
+		spec.step ??
+		(type === "range"
+			? 10 ** Math.floor(Math.log10((max! - min!) / 100))
+			: Number.isInteger(value)
+				? 1
+				: 0.01);
+	const options =
+		spec.options &&
+		(Array.isArray(spec.options)
+			? spec.options.map((option) => ({ label: String(option), value: option }))
+			: Object.entries(spec.options).map(([label, option]) => ({ label, value: option })));
+	return {
+		key,
+		type,
+		value,
+		min,
+		max,
+		step,
+		options,
+		label: spec.label ?? key.replace(/([a-z\d])([A-Z])/g, "$1 $2").toLowerCase(),
+	};
 }
 
 /** Coerces a stored or page-supplied value to the field's type and range, or returns null when it cannot fit. */
@@ -116,10 +146,18 @@ class VariantRegistry {
 	hosts = $state(0);
 	currentId = $state<string | null>(null);
 
-	register(id: string, presetList: PresetList<FieldSchema>, schema: FieldSchema, defaultIndex: number, config: Pick<VariantGroup, "label" | "tab" | "display">) {
+	register(
+		id: string,
+		presetList: PresetList<FieldSchema>,
+		schema: FieldSchema,
+		defaultIndex: number,
+		config: Pick<VariantGroup, "label" | "tab" | "display">,
+	) {
 		const fields = Object.entries(schema).map(([key, spec]) => normalizeField(key, spec));
 		const defaults = Object.fromEntries(fields.map((field) => [field.key, field.value]));
-		const entries: [string, Values][] = Array.isArray(presetList) ? presetList.map((name) => [name, {}]) : Object.entries(presetList as Record<string, Values>);
+		const entries: [string, Values][] = Array.isArray(presetList)
+			? presetList.map((name) => [name, {}])
+			: Object.entries(presetList as Record<string, Values>);
 		if (!entries.length) entries.push(["Default", {}]);
 		const presets = entries.map(([name]) => name);
 		const resolved = entries.map(([, values]) => ({ ...defaults, ...values }));
@@ -132,7 +170,16 @@ class VariantRegistry {
 			const fitted = fitValue(field, saved.values?.[field.key]);
 			if (fitted !== null) values[field.key] = fitted;
 		}
-		const group: VariantGroup = { id, presets, resolved, fields, defaultIndex, active, values, ...config };
+		const group: VariantGroup = {
+			id,
+			presets,
+			resolved,
+			fields,
+			defaultIndex,
+			active,
+			values,
+			...config,
+		};
 		const existing = this.groups.findIndex((entry) => entry.id === id);
 		if (existing >= 0) {
 			console.warn(`[VariantPicker] duplicate id "${id}": the latest registration wins.`);
@@ -199,7 +246,10 @@ class VariantRegistry {
 	private persist(group: VariantGroup) {
 		if (typeof localStorage === "undefined") return;
 		try {
-			localStorage.setItem(storageKey(group.id), JSON.stringify({ preset: group.presets[group.active], values: group.values }));
+			localStorage.setItem(
+				storageKey(group.id),
+				JSON.stringify({ preset: group.presets[group.active], values: group.values }),
+			);
 		} catch {
 			// Persistence is a convenience; the change still applies.
 		}
@@ -209,12 +259,23 @@ class VariantRegistry {
 export const variantRegistry = new VariantRegistry();
 
 /** Registers a group of presets and editable fields for the calling component's lifetime. Read `.preset` for the selected preset name and `.values` for live field values. Call during component initialisation. */
-export function variantGroup<F extends FieldSchema = {}, const P extends PresetList<F> = readonly string[]>(id: string, { presets, fields, defaultIndex = 0, label, tab, display = "select" }: GroupConfig<F, P> = {}) {
+export function variantGroup<
+	F extends FieldSchema = {},
+	const P extends PresetList<F> = readonly string[],
+>(
+	id: string,
+	{ presets, fields, defaultIndex = 0, label, tab, display = "select" }: GroupConfig<F, P> = {},
+) {
 	const schema: FieldSchema = fields ?? {};
 	const list = (presets ?? []) as PresetList<FieldSchema>;
 	const names = Array.isArray(list) ? [...list] : Object.keys(list);
-	const defaults = Object.fromEntries(Object.entries(schema).map(([key, spec]) => [key, typeof spec === "object" ? spec.value : spec]));
-	const fallback = { ...defaults, ...(Array.isArray(list) ? {} : (list as Record<string, Values>)[names[defaultIndex] ?? ""]) };
+	const defaults = Object.fromEntries(
+		Object.entries(schema).map(([key, spec]) => [key, typeof spec === "object" ? spec.value : spec]),
+	);
+	const fallback = {
+		...defaults,
+		...(Array.isArray(list) ? {} : (list as Record<string, Values>)[names[defaultIndex] ?? ""]),
+	};
 	onMount(() => {
 		variantRegistry.register(id, list, schema, defaultIndex, { label: label ?? id, tab, display });
 		return () => variantRegistry.unregister(id);
@@ -236,7 +297,11 @@ export function variantGroup<F extends FieldSchema = {}, const P extends PresetL
 }
 
 /** Shorthand for a preset-only group, for settings that restyle a whole page rather than one rendered child. Read `.value` for the selected name. */
-export function variantSetting<const T extends readonly string[]>(id: string, variants: T, config: Omit<GroupConfig<{}, T>, "presets" | "fields"> = {}) {
+export function variantSetting<const T extends readonly string[]>(
+	id: string,
+	variants: T,
+	config: Omit<GroupConfig<{}, T>, "presets" | "fields"> = {},
+) {
 	const group = variantGroup<{}, T>(id, { ...config, presets: variants });
 	return {
 		get value(): T[number] {

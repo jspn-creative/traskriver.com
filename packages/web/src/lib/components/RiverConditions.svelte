@@ -1,8 +1,8 @@
 <script lang="ts">
-	import { fly } from 'svelte/transition';
-	import { cubicOut } from 'svelte/easing';
-	import FlowGauge from '#lib/components/gauges/FlowGauge.svelte';
-	import TemperatureGauge from '#lib/components/gauges/TemperatureGauge.svelte';
+	import { fly } from "svelte/transition";
+	import { cubicOut } from "svelte/easing";
+	import FlowGauge from "#lib/components/gauges/FlowGauge.svelte";
+	import TemperatureGauge from "#lib/components/gauges/TemperatureGauge.svelte";
 
 	interface UsgsTimeSeries {
 		variable: { variableCode: { value: string }[] };
@@ -18,14 +18,14 @@
 	function findParam(series: UsgsTimeSeries[], code: string) {
 		const ts = series.find((s) => s.variable.variableCode[0]?.value === code);
 		const latest = ts?.values[0]?.value[0];
-		if (!latest || latest.value === '' || latest.value === '-999999') return null;
+		if (!latest || latest.value === "" || latest.value === "-999999") return null;
 		return { value: parseFloat(latest.value), dateTime: latest.dateTime };
 	}
 
 	function formatRelativeTime(isoDate: string) {
 		const diff = Date.now() - new Date(isoDate).getTime();
 		const mins = Math.floor(diff / 60_000);
-		if (mins < 1) return 'just now';
+		if (mins < 1) return "just now";
 		if (mins < 60) return `${mins} min ago`;
 		const hours = Math.floor(mins / 60);
 		if (hours < 24) return `${hours}h ago`;
@@ -35,17 +35,15 @@
 	$effect(() => {
 		const fetchGauge = async () => {
 			try {
-				const res = await fetch(
-					'https://waterservices.usgs.gov/nwis/iv/?format=json&sites=14302480&parameterCd=00060,00010&siteStatus=active'
-				);
+				const res = await fetch("https://waterservices.usgs.gov/nwis/iv/?format=json&sites=14302480&parameterCd=00060,00010&siteStatus=active");
 				if (!res.ok) {
 					error = true;
 					return;
 				}
 				const json = (await res.json()) as { value?: { timeSeries?: UsgsTimeSeries[] } };
 				const series = json.value?.timeSeries ?? [];
-				const discharge = findParam(series, '00060');
-				const temp = findParam(series, '00010');
+				const discharge = findParam(series, "00060");
+				const temp = findParam(series, "00010");
 				flowCfs = discharge?.value ?? null;
 				tempC = temp?.value ?? null;
 				const times = [discharge?.dateTime, temp?.dateTime].filter(Boolean) as string[];
@@ -63,54 +61,40 @@
 		void fetchGauge();
 	});
 
-	let relativeTime = $derived(latestIso ? formatRelativeTime(latestIso) : '');
+	let relativeTime = $derived(latestIso ? formatRelativeTime(latestIso) : "");
 	let gaugeOffline = $derived(!loading && !error && flowCfs === null && tempC === null);
 	let tempF = $derived(tempC !== null ? (tempC * 9) / 5 + 32 : null);
 </script>
 
-<div
-	in:fly={{ y: 16, duration: 700, delay: 200, easing: cubicOut }}
-	class="flex flex-col px-5 py-8 md:px-12"
->
+<div in:fly={{ y: 16, duration: 700, delay: 200, easing: cubicOut }} class="flex flex-col px-5 py-8 md:px-12">
 	<div class="mb-2">
-		<h2 class="text-2xs font-medium tracking-label text-secondary uppercase">River Conditions</h2>
-		<p class="font-display text-xl font-semibold tracking-tight text-primary">Trask River</p>
+		<h2 class="text-2xs tracking-label text-secondary font-medium uppercase">River Conditions</h2>
+		<p class="font-display text-primary text-xl font-semibold tracking-tight">Trask River</p>
 	</div>
 
 	{#if loading}
 		<div class="flex flex-1 items-center justify-center">
-			<div
-				class="h-5 w-5 animate-spin rounded-full border-2 border-secondary border-t-transparent"
-			></div>
+			<div class="border-secondary h-5 w-5 animate-spin rounded-full border-2 border-t-transparent"></div>
 		</div>
 	{:else if error}
 		<div class="flex flex-1 items-center justify-center">
-			<p class="text-sm text-secondary">River data unavailable.</p>
+			<p class="text-secondary text-sm">River data unavailable.</p>
 		</div>
 	{:else if gaugeOffline}
-		<p class="mt-4 text-sm text-secondary">
-			Gauge data temporarily unavailable — check back shortly.
-		</p>
+		<p class="text-secondary mt-4 text-sm">Gauge data temporarily unavailable — check back shortly.</p>
 	{:else}
-		<div
-			in:fly={{ y: 10, duration: 500, delay: 400, easing: cubicOut }}
-			class="flex flex-col gap-6"
-		>
-			<div
-				class="@container grid grid-cols-2 gap-x-[clamp(0.75rem,6cqw,2rem)] gap-y-[clamp(1.25rem,8cqw,3rem)] border-b border-sepia pb-[clamp(1.25rem,8cqw,2rem)]"
-			>
+		<div in:fly={{ y: 10, duration: 500, delay: 400, easing: cubicOut }} class="flex flex-col gap-6">
+			<div class="border-sepia @container grid grid-cols-2 gap-x-[clamp(0.75rem,6cqw,2rem)] gap-y-[clamp(1.25rem,8cqw,3rem)] border-b pb-[clamp(1.25rem,8cqw,2rem)]">
 				<FlowGauge valueCfs={flowCfs} />
 				<TemperatureGauge valueF={tempF} />
 			</div>
 
 			<div class="mt-auto">
 				<div class="flex items-center gap-2">
-					<div
-						class="h-1.5 w-1.5 animate-pulse rounded-full bg-emerald-700 shadow-sm shadow-emerald-700/40"
-					></div>
-					<span class="text-xs font-medium text-secondary">USGS Gauge Data</span>
+					<div class="h-1.5 w-1.5 animate-pulse rounded-full bg-emerald-700 shadow-sm shadow-emerald-700/40"></div>
+					<span class="text-secondary text-xs font-medium">USGS Gauge Data</span>
 				</div>
-				<p class="mt-2 pl-3.5 text-2xs leading-tight text-secondary/60">
+				<p class="text-2xs text-secondary/60 mt-2 pl-3.5 leading-tight">
 					Updated {relativeTime}.
 				</p>
 			</div>

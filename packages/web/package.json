@@ -1,7 +1,7 @@
 {
 	"name": "@traskriver/web",
-	"private": true,
 	"version": "0.0.1",
+	"private": true,
 	"type": "module",
 	"imports": {
 		"#lib": "./src/lib/index.js",
@@ -18,6 +18,16 @@
 		"prepare": "svelte-kit sync || echo ''",
 		"check": "svelte-kit sync && svelte-check --tsconfig ./tsconfig.json",
 		"check:watch": "svelte-kit sync && svelte-check --tsconfig ./tsconfig.json --watch"
+	},
+	"dependencies": {
+		"@better-captcha/svelte": "^0.8.0",
+		"@fontsource-variable/dm-sans": "^5.2.8",
+		"@fontsource-variable/syne": "^5.2.7",
+		"hls.js": "^1.6.16",
+		"posthog-js": "^1.369.0",
+		"posthog-node": "^5.29.2",
+		"valibot": "^1.5.0",
+		"vidstack": "^0.6.15"
 	},
 	"devDependencies": {
 		"@cloudflare/workers-types": "^5.20261211.1",
@@ -40,15 +50,5 @@
 		"vaul-svelte": "^1.0.0-next.7",
 		"vite": "^8.0.12",
 		"vite-plus": "1.2.0"
-	},
-	"dependencies": {
-		"@better-captcha/svelte": "^0.8.0",
-		"@fontsource-variable/dm-sans": "^5.2.8",
-		"@fontsource-variable/syne": "^5.2.7",
-		"hls.js": "^1.6.16",
-		"posthog-js": "^1.369.0",
-		"posthog-node": "^5.29.2",
-		"valibot": "^1.5.0",
-		"vidstack": "^0.6.15"
 	}
 }

@@ -1,5 +1,5 @@
-import { watch, type FSWatcher } from 'node:fs';
-import type { Logger } from 'pino';
+import { watch, type FSWatcher } from "node:fs";
+import type { Logger } from "pino";
 
 export class SegmentWatcher {
 	private readonly dir: string;
@@ -15,11 +15,11 @@ export class SegmentWatcher {
 	start() {
 		this.watcher = watch(this.dir, { persistent: false }, (_eventType, filename) => {
 			if (!filename) return;
-			const name = typeof filename === 'string' ? filename : String(filename);
-			if (!name.endsWith('.ts')) return;
+			const name = typeof filename === "string" ? filename : String(filename);
+			if (!name.endsWith(".ts")) return;
 			this.lastWriteAt = Date.now();
 		});
-		this.watcher.on('error', (err) => this.log.warn({ err }, 'segment watcher error'));
+		this.watcher.on("error", (err) => this.log.warn({ err }, "segment watcher error"));
 	}
 
 	stop() {

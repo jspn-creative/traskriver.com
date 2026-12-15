@@ -5,14 +5,14 @@ export type PathInfo = {
 };
 
 const VIDEO_CODECS = new Set([
-	'AV1',
-	'VP9',
-	'VP8',
-	'H265',
-	'H264',
-	'MPEG-4 Video',
-	'MPEG-1/2 Video',
-	'M-JPEG'
+	"AV1",
+	"VP9",
+	"VP8",
+	"H265",
+	"H264",
+	"MPEG-4 Video",
+	"MPEG-1/2 Video",
+	"M-JPEG",
 ]);
 
 export async function getPathInfo(apiPort: number, path: string, timeoutMs = 2_000) {
@@ -32,7 +32,7 @@ export async function getPathInfo(apiPort: number, path: string, timeoutMs = 2_0
 
 	return {
 		ready: body.ready === true,
-		bytesReceived: typeof body.bytesReceived === 'number' ? body.bytesReceived : 0,
-		codec: videoCodec
+		bytesReceived: typeof body.bytesReceived === "number" ? body.bytesReceived : 0,
+		codec: videoCodec,
 	} satisfies PathInfo;
 }
