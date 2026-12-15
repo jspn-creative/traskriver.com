@@ -18,11 +18,11 @@
 	},
 	"devDependencies": {
 		"@lucide/svelte": "^0.577.0",
-		"@traskriver/shared": "workspace:*",
 		"@sveltejs/adapter-cloudflare": "^7.2.6",
 		"@sveltejs/kit": "^2.50.2",
 		"@sveltejs/vite-plugin-svelte": "^6.2.4",
 		"@tailwindcss/vite": "^4.1.18",
+		"@traskriver/shared": "workspace:*",
 		"@types/node": "^25.5.0",
 		"bits-ui": "^2.16.3",
 		"clsx": "^2.1.1",
@@ -38,7 +38,7 @@
 		"vaul-svelte": "^1.0.0-next.7",
 		"vite": "^7.3.1",
 		"vite-plugin-devtools-json": "^1.0.0",
-		"wrangler": "^4.63.0"
+		"wrangler": "^4.173.1"
 	},
 	"dependencies": {
 		"@better-captcha/svelte": "^0.8.0",

@@ -111,7 +111,7 @@ export async function sendProblemReport(
 	const email = data.email || undefined;
 	try {
 		// send() throws on every failure. The local simulator returns no messageId, so success does not depend on one.
-		await env.EMAIL.send({
+		const sent = await env.EMAIL.send({
 			from: { email: env.REPORT_FROM, name: 'Trask River Cam' },
 			to,
 			...(cc ? { cc } : {}),
@@ -129,6 +129,8 @@ export async function sendProblemReport(
 				formatDiagnostics(data.diagnostics)
 			].join('\n')
 		});
+		// The message ID finds the send in the Email Sending dashboard. Report text never reaches the logs.
+		console.info('Problem report sent', { messageId: sent?.messageId ?? null, cc: !!cc });
 		return { ok: true, message: 'Thank you. Your report was sent.' };
 	} catch (error) {
 		const code = error instanceof Error && 'code' in error ? String(error.code) : 'unknown';

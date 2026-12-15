@@ -10,7 +10,9 @@
 		"directory": ".svelte-kit/cloudflare"
 	},
 	"preview_urls": true,
-	"send_email": [{ "name": "EMAIL", "allowed_sender_addresses": ["hello@jaspin.io"] }],
+	"send_email": [
+		{ "name": "EMAIL", "allowed_sender_addresses": ["hello@jaspin.io"], "remote": true }
+	],
 	"vars": {
 		"REPORT_FROM": "hello@jaspin.io",
 		"REPORT_TO": "josh@jaspin.io",
