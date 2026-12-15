@@ -1,6 +1,6 @@
 <script lang="ts">
 	import { Waves } from '@lucide/svelte';
-	import { FLOW_GAUGE_HIGH_CFS, FLOW_GAUGE_LOW_CFS, mixOklch } from '$lib/gauge-scale';
+	import { FLOW_GAUGE_HIGH_CFS, FLOW_GAUGE_LOW_CFS, mixOklch } from '#lib/gauge-scale';
 	import SegmentGauge from './SegmentGauge.svelte';
 
 	const SEGMENTS = 36;

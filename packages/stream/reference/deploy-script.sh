@@ -9,6 +9,8 @@ MEDIAMTX_BIN="/var/www/stream.traskriver.com/bin/mediamtx"
 
 cd "$SITE_PATH"
 export BUN_INSTALL PATH="$BUN_INSTALL/bin:$PATH"
+# The root prepare script runs `vp config`, which would otherwise set core.hooksPath in this checkout.
+export VP_GIT_HOOKS=0
 
 mkdir -p /var/www/stream.traskriver.com/run/hls
 mkdir -p /var/www/stream.traskriver.com/logs

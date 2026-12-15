@@ -1,8 +1,8 @@
 <script lang="ts">
 	import { fly } from 'svelte/transition';
 	import { cubicOut } from 'svelte/easing';
-	import FlowGauge from '$lib/components/gauges/FlowGauge.svelte';
-	import TemperatureGauge from '$lib/components/gauges/TemperatureGauge.svelte';
+	import FlowGauge from '#lib/components/gauges/FlowGauge.svelte';
+	import TemperatureGauge from '#lib/components/gauges/TemperatureGauge.svelte';
 
 	interface UsgsTimeSeries {
 		variable: { variableCode: { value: string }[] };

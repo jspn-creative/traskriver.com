@@ -1,8 +1,8 @@
 <script lang="ts">
 	import Turnstile, { type RenderParameters } from '@better-captcha/svelte/provider/turnstile';
-	import { PUBLIC_TURNSTILE_SITE_KEY } from '$env/static/public';
-	import { defaultProblemKind, DIAGNOSTICS_MAX_LENGTH, problemKinds } from '$lib/problem-report';
-	import { overflowFade } from '$lib/attachments/overflow-fade';
+	import { PUBLIC_TURNSTILE_SITE_KEY } from '$app/env/public';
+	import { defaultProblemKind, DIAGNOSTICS_MAX_LENGTH, problemKinds } from '#lib/problem-report';
+	import { overflowFade } from '#lib/attachments/overflow-fade';
 	import { reportProblem } from '../../routes/report.remote';
 
 	/** `collectDiagnostics` runs each time the dialog opens, so the report describes the moment the visitor saw the problem. */
@@ -150,9 +150,9 @@
 				})}
 				class="grid min-w-0 gap-4"
 			>
-				<!-- Plain hidden inputs, because the field helper rejects an empty hidden value before the first check finishes. -->
-				<input type="hidden" name="turnstileResponse" value={token} />
-				<input type="hidden" name="diagnostics" value={diagnostics} />
+				<!-- SvelteKit 3 accepts only controls named by the form's fields. An empty token before the first check finishes is valid. -->
+				<input {...report.fields.turnstileResponse.as('hidden', token)} />
+				<input {...report.fields.diagnostics.as('hidden', diagnostics)} />
 
 				<fieldset class="min-w-0">
 					<legend class="mb-2 text-sm font-medium">What went wrong?</legend>

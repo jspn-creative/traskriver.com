@@ -8,7 +8,7 @@
 		readVideoSnapshot,
 		type NativeVideoElement,
 		type StreamDiagnostic
-	} from '$lib/stream-diagnostics';
+	} from '#lib/stream-diagnostics';
 
 	const STARTUP_SLOW_MS = 8_000;
 	const STARTUP_HUNG_MS = 20_000;
@@ -31,7 +31,7 @@
 		onDegraded,
 		onRecovered,
 		onDiagnostic
-	} = $props<{
+	}: {
 		liveSrc: string;
 		class?: string;
 		onPlaying?: () => void;
@@ -40,7 +40,7 @@
 		onDegraded?: () => void;
 		onRecovered?: () => void;
 		onDiagnostic?: (diagnostic: StreamDiagnostic) => void;
-	}>();
+	} = $props();
 
 	let container = $state<HTMLDivElement>();
 	let video = $state<NativeVideoElement>();

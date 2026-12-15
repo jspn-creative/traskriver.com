@@ -7,7 +7,7 @@
 		readMediaError,
 		readVideoSnapshot,
 		type NativeVideoElement
-	} from '$lib/stream-diagnostics';
+	} from '#lib/stream-diagnostics';
 
 	type ProbeMode = 'raw-hls' | 'native-hls';
 	type ProbeEvent = {
@@ -17,11 +17,11 @@
 		detail?: Record<string, unknown>;
 	};
 
-	let { mode, liveSrc, onDiagnostic } = $props<{
+	let { mode, liveSrc, onDiagnostic }: {
 		mode: ProbeMode;
 		liveSrc: string;
 		onDiagnostic?: (event: ProbeEvent) => void;
-	}>();
+	} = $props();
 
 	let video = $state<NativeVideoElement>();
 	let rows = $state<ProbeEvent[]>([]);

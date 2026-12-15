@@ -1,10 +1,10 @@
 <script lang="ts">
 	import { onMount } from 'svelte';
-	import VidstackDebugPlayer from '$lib/components/VidstackDebugPlayer.svelte';
-	import StreamDebugProbe from '$lib/components/StreamDebugProbe.svelte';
-	import type { StreamDiagnostic } from '$lib/stream-diagnostics';
-	import { collectStreamCapabilities } from '$lib/stream-diagnostics';
-	import * as env from '$env/static/public';
+	import VidstackDebugPlayer from '#lib/components/VidstackDebugPlayer.svelte';
+	import StreamDebugProbe from '#lib/components/StreamDebugProbe.svelte';
+	import type { StreamDiagnostic } from '#lib/stream-diagnostics';
+	import { collectStreamCapabilities } from '#lib/stream-diagnostics';
+	import { PUBLIC_STREAM_HLS_URL } from '$app/env/public';
 	import posthog from 'posthog-js';
 
 	type DebugRow = {
@@ -52,7 +52,7 @@
 			stream_session_id: streamSessionId,
 			diagnostic_type: row.type,
 			debug_probe: row.probe,
-			live_src: env.PUBLIC_STREAM_HLS_URL,
+			live_src: PUBLIC_STREAM_HLS_URL,
 			page_elapsed_ms: Date.now() - pageStartedAt,
 			...row,
 			...client()
@@ -72,7 +72,7 @@
 			probe,
 			type: 'probe_selected',
 			elapsedMs: 0,
-			detail: { liveSrc: env.PUBLIC_STREAM_HLS_URL }
+			detail: { liveSrc: PUBLIC_STREAM_HLS_URL }
 		});
 	};
 
@@ -102,7 +102,7 @@
 	onMount(() => {
 		console.log('[stream-debug] page mounted', {
 			stream_session_id: streamSessionId,
-			live_src: env.PUBLIC_STREAM_HLS_URL,
+			live_src: PUBLIC_STREAM_HLS_URL,
 			capabilities: collectStreamCapabilities(document.createElement('video')),
 			...client()
 		});
@@ -119,7 +119,7 @@
 			<div class="flex flex-wrap items-end justify-between gap-3">
 				<div>
 					<h1 class="font-display text-3xl font-semibold">Stream Debug</h1>
-					<p class="text-sm text-light/65">{env.PUBLIC_STREAM_HLS_URL}</p>
+					<p class="text-sm text-light/65">{PUBLIC_STREAM_HLS_URL}</p>
 				</div>
 				<div
 					class="rounded-md border border-white/10 bg-white/5 px-3 py-2 font-mono text-xs text-light/70"
@@ -192,7 +192,7 @@
 				{:else if activeProbe === 'vidstack'}
 					<div class="relative aspect-video overflow-hidden rounded-md bg-black">
 						<VidstackDebugPlayer
-							liveSrc={env.PUBLIC_STREAM_HLS_URL}
+							liveSrc={PUBLIC_STREAM_HLS_URL}
 							class="h-full w-full rounded-none border-0 shadow-none"
 							onDiagnostic={onVidstackDiagnostic}
 						/>
@@ -200,13 +200,13 @@
 				{:else if activeProbe === 'raw-hls'}
 					<StreamDebugProbe
 						mode="raw-hls"
-						liveSrc={env.PUBLIC_STREAM_HLS_URL}
+						liveSrc={PUBLIC_STREAM_HLS_URL}
 						onDiagnostic={onRawDiagnostic}
 					/>
 				{:else}
 					<StreamDebugProbe
 						mode="native-hls"
-						liveSrc={env.PUBLIC_STREAM_HLS_URL}
+						liveSrc={PUBLIC_STREAM_HLS_URL}
 						onDiagnostic={onRawDiagnostic}
 					/>
 				{/if}

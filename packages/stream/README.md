@@ -8,10 +8,10 @@ Node 22 ESM service that pulls RTSP from the Trask River camera and serves self-
 
 ## Scripts
 
-- `bun run dev` — `node --experimental-strip-types --watch src/index.ts`
-- `bun run build` — `tsc` emit to `dist/`
-- `bun run start` — `node dist/index.js`
-- `bun run check` — `tsc --noEmit`
+- `vpr dev` runs `node --experimental-strip-types --watch src/index.ts`
+- `vpr build` runs `tsc` and emits to `dist/`. The VPS deploy runs it as the root `build:stream` script through Bun.
+- `vpr start` runs `node dist/index.js`
+- `vpr check` runs `tsc --noEmit`
 
 ## Env
 

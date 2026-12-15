@@ -1,6 +1,6 @@
 <script lang="ts">
 	import { Sun } from '@lucide/svelte';
-	import { TEMP_GAUGE_HIGH_F, TEMP_GAUGE_LOW_F, mixOklch } from '$lib/gauge-scale';
+	import { TEMP_GAUGE_HIGH_F, TEMP_GAUGE_LOW_F, mixOklch } from '#lib/gauge-scale';
 	import SegmentGauge from './SegmentGauge.svelte';
 
 	const SEGMENTS = 36;

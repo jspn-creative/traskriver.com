@@ -1,8 +1,7 @@
 .svelte-kit/
+.cloudflare/
 node_modules/
 .env
 .env.*
 !.env.example
 *.local
-worker-configuration.d.ts
-.turbo/

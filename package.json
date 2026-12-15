@@ -3,30 +3,36 @@
 	"private": true,
 	"version": "1.0.0",
 	"type": "module",
-	"packageManager": "bun@1.3.9",
 	"workspaces": [
 		"packages/web",
 		"packages/shared",
 		"packages/stream"
 	],
 	"scripts": {
-		"dev": "bun run --cwd packages/web dev",
-		"dev:stream": "bun run --cwd packages/stream dev",
-		"build": "bun run --cwd packages/web build",
+		"dev": "vp run -F @traskriver/web dev",
+		"dev:stream": "vp run -F @traskriver/stream dev",
+		"build": "vp run -F @traskriver/web build",
 		"build:stream": "bun run --cwd packages/stream build",
-		"deploy": "bun run --cwd packages/web deploy",
-		"deploy:preview": "bun run --cwd packages/web deploy:preview",
-		"preview": "bun run --cwd packages/web preview",
-		"check": "turbo run check",
-		"check:web": "bun run --cwd packages/web check",
-		"check:stream": "bun run --cwd packages/stream check",
+		"deploy": "vp run -F @traskriver/web deploy",
+		"deploy:preview": "vp run -F @traskriver/web deploy:preview",
+		"preview": "vp run -F @traskriver/web preview",
+		"check": "vp run -F './packages/*' check",
 		"start:stream": "bun run --env-file=.env --cwd packages/stream start",
-		"lint": "bun run --cwd packages/web lint",
-		"format": "bunx prettier --write .",
-		"gen": "bun run --cwd packages/web gen"
+		"prepare": "vp config --no-agent"
 	},
 	"devDependencies": {
-		"concurrently": "^9.1.2",
-		"turbo": "^2.5.4"
+		"typescript": "^6.0.3",
+		"vite": "^8.0.12",
+		"vite-plus": "1.2.0"
+	},
+	"overrides": {
+		"vite": "npm:@voidzero-dev/vite-plus-core@1.2.0"
+	},
+	"devEngines": {
+		"packageManager": {
+			"name": "bun",
+			"version": "1.4.2",
+			"onFail": "download"
+		}
 	}
 }

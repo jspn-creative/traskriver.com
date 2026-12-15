@@ -1,7 +1,7 @@
 <script lang="ts">
 	import { fly } from 'svelte/transition';
 	import { cubicOut } from 'svelte/easing';
-	import { getCurrentFishRuns } from '$lib/data/fish-runs';
+	import { getCurrentFishRuns } from '#lib/data/fish-runs';
 
 	const { active, isPeak } = getCurrentFishRuns();
 </script>

@@ -1,4 +1,4 @@
-import type { ProblemReport } from '$lib/problem-report';
+import type { ProblemReport } from '#lib/problem-report';
 
 export type ReportEnv = {
 	EMAIL?: SendEmail;

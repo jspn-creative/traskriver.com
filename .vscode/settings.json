@@ -1,6 +1,30 @@
 {
-	"prettier.configPath": ".prettierrc",
+	"files.associations": {
+		"*.css": "tailwindcss"
+	},
+	"npm.scriptRunner": "vp",
+	"editor.defaultFormatter": "oxc.oxc-vscode",
+	"[typescript]": {
+		"editor.defaultFormatter": "oxc.oxc-vscode"
+	},
+	"[javascript]": {
+		"editor.defaultFormatter": "oxc.oxc-vscode"
+	},
+	"[svelte]": {
+		"editor.defaultFormatter": "oxc.oxc-vscode"
+	},
+	"[html]": {
+		"editor.defaultFormatter": "oxc.oxc-vscode"
+	},
+	"[css]": {
+		"editor.defaultFormatter": "oxc.oxc-vscode"
+	},
+	"oxc.fmt.disableNestedConfig": true,
 	"editor.formatOnSave": true,
+	"editor.formatOnSaveMode": "file",
+	"editor.codeActionsOnSave": {
+		"source.fixAll.oxc": "always"
+	},
 	"workbench.colorCustomizations": {
 		"titleBar.activeBackground": "#F5F0E8",
 		"titleBar.activeForeground": "#2A2621",

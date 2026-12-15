@@ -1,6 +1,6 @@
 <script lang="ts">
 	import type { Component } from 'svelte';
-	import { clampRatio } from '$lib/gauge-scale';
+	import { clampRatio } from '#lib/gauge-scale';
 
 	const SEGMENTS = 36;
 

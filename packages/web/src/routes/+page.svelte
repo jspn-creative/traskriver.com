@@ -1,17 +1,17 @@
 <script lang="ts">
-	import VideoPlayer from '$lib/components/VideoPlayer.svelte';
-	import LocalWeather from '$lib/components/LocalWeather.svelte';
-	import RiverConditions from '$lib/components/RiverConditions.svelte';
-	import FishRunStatus from '$lib/components/FishRunStatus.svelte';
-	import { Drawer, DrawerContent } from '$lib/components/ui/drawer';
-	import ProblemReport from '$lib/components/ProblemReport.svelte';
-	import { overflowFade } from '$lib/attachments/overflow-fade';
+	import VideoPlayer from '#lib/components/VideoPlayer.svelte';
+	import LocalWeather from '#lib/components/LocalWeather.svelte';
+	import RiverConditions from '#lib/components/RiverConditions.svelte';
+	import FishRunStatus from '#lib/components/FishRunStatus.svelte';
+	import { Drawer, DrawerContent } from '#lib/components/ui/drawer';
+	import ProblemReport from '#lib/components/ProblemReport.svelte';
+	import { overflowFade } from '#lib/attachments/overflow-fade';
 	import { MessageSquareWarning } from '@lucide/svelte';
-	import type { StreamDiagnostic } from '$lib/stream-diagnostics';
-	import { collectEnvironmentDiagnostics, type RecentPlayerEvent } from '$lib/problem-report';
-	import * as env from '$env/static/public';
+	import type { StreamDiagnostic } from '#lib/stream-diagnostics';
+	import { collectEnvironmentDiagnostics, type RecentPlayerEvent } from '#lib/problem-report';
+	import { PUBLIC_STREAM_HLS_URL } from '$app/env/public';
 	import posthog from 'posthog-js';
-	import { browser } from '$app/environment';
+	import { browser } from '$app/env';
 
 	const __DEV__ = import.meta.env.DEV;
 
@@ -115,7 +115,7 @@
 		diagnostic_type: diagnostic.type,
 		phase,
 		stream_buffering: streamBuffering,
-		live_src: env.PUBLIC_STREAM_HLS_URL,
+		live_src: PUBLIC_STREAM_HLS_URL,
 		page_elapsed_ms: Date.now() - pageLoadTime,
 		...diagnostic,
 		...getClientDiagnostics()
@@ -143,7 +143,7 @@
 				failure_type: failureType,
 				log_category: 'stream',
 				log_severity: 'error',
-				live_src: env.PUBLIC_STREAM_HLS_URL,
+				live_src: PUBLIC_STREAM_HLS_URL,
 				page_elapsed_ms: Date.now() - pageLoadTime,
 				trace: startupTrace,
 				trigger,
@@ -185,7 +185,7 @@
 			stream_session_id: streamSessionId,
 			page_elapsed_seconds: Math.round((Date.now() - pageLoadTime) / 1000),
 			manual_retries: playerKey,
-			live_src: env.PUBLIC_STREAM_HLS_URL
+			live_src: PUBLIC_STREAM_HLS_URL
 		},
 		player: player?.getReportState() ?? null,
 		player_event_counts: playerEventCounts,
@@ -363,7 +363,7 @@
 			{#key playerKey}
 				<VideoPlayer
 					bind:this={player}
-					liveSrc={env.PUBLIC_STREAM_HLS_URL}
+					liveSrc={PUBLIC_STREAM_HLS_URL}
 					class="relative h-full w-full"
 					onPlaying={onPlaybackStart}
 					onError={onPlaybackError}
