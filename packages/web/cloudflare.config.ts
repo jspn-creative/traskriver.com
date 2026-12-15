@@ -20,6 +20,8 @@ export default defineConfig({
 			}),
 			REPORT_FROM: bindings.text("hello@jaspin.io"),
 			REPORT_TO: bindings.text("josh@jaspin.io"),
+			// Reply-To when the visitor gives no email.
+			REPORT_NO_REPLY: bindings.text("no-reply@jaspin.io"),
 			REPORT_PRODUCTION_HOST: bindings.text("traskriver.com"),
 			TURNSTILE_SECRET: bindings.secret(),
 		},

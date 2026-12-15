@@ -85,6 +85,20 @@ function diagnosticSections(raw: string): Section[] {
 	return [{ title: PAGE_SECTION, rows: page }, ...sections].filter((section) => section.rows.length);
 }
 
+/** The diagnostics as one line of JSON, for pasting into tools. Text that is not JSON passes through unchanged. */
+function minifiedDiagnostics(raw: string) {
+	try {
+		return JSON.stringify(JSON.parse(raw));
+	} catch {
+		return raw;
+	}
+}
+
+/** Outer padding and card radius. The outer radius is their sum, so both corners share one center and the gap stays even. */
+const OUTER_PADDING = 24;
+const CARD_RADIUS = 8;
+const OUTER_RADIUS = OUTER_PADDING + CARD_RADIUS;
+
 type ReportEmailInput = { data: ProblemReport; hostname: string; receivedAt: Date };
 
 /** Builds the report email as plain text and simple HTML. The HTML uses inline styles and tables only, so Gmail and other clients show it without external assets. */
@@ -98,6 +112,7 @@ export function buildReportEmail({ data, hostname, receivedAt }: ReportEmailInpu
 	];
 	const details = data.message || "No details given.";
 	const sections = diagnosticSections(data.diagnostics);
+	const json = data.diagnostics ? minifiedDiagnostics(data.diagnostics) : "";
 
 	const textSection = (title: string, list: Row[], plain = false) =>
 		[
@@ -109,11 +124,13 @@ export function buildReportEmail({ data, hostname, receivedAt }: ReportEmailInpu
 		["DETAILS", details].join("\n"),
 		"Diagnostics were collected automatically in the visitor's browser.",
 		...sections.map((section) => textSection(section.title, section.rows, section.list)),
+		...(json ? [["FULL DIAGNOSTICS (JSON)", json].join("\n")] : []),
 	].join("\n\n");
 
 	const html = `<!doctype html>
-<html><body style="margin:0;padding:24px;background:#f5f0e8;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Helvetica,Arial,sans-serif;color:#2a2621;">
-<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="max-width:640px;margin:0 auto;background:#ffffff;border:1px solid #e6dfd3;border-radius:8px;">
+<html><body style="margin:0;padding:0;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Helvetica,Arial,sans-serif;color:#2a2621;">
+<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="background:#f5f0e8;border-radius:${OUTER_RADIUS}px;"><tr><td style="padding:${OUTER_PADDING}px;">
+<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="max-width:640px;margin:0 auto;background:#ffffff;border:1px solid #e6dfd3;border-radius:${CARD_RADIUS}px;">
 <tr><td style="padding:24px 24px 8px;">
 <div style="font-size:12px;letter-spacing:0.08em;text-transform:uppercase;color:#8c7e6a;">Trask River Cam</div>
 <div style="font-size:20px;font-weight:600;margin-top:4px;">Problem report</div>
@@ -125,7 +142,9 @@ export function buildReportEmail({ data, hostname, receivedAt }: ReportEmailInpu
 </td></tr>
 <tr><td style="padding:16px 24px 8px;border-top:1px solid #e6dfd3;font-size:13px;color:#8c7e6a;">Diagnostics were collected automatically in the visitor's browser.</td></tr>
 ${sections.map((section) => `<tr><td style="padding:8px 24px 16px;"><div style="font-size:13px;font-weight:600;color:#8c7e6a;text-transform:uppercase;letter-spacing:0.06em;margin-bottom:6px;">${escapeHtml(section.title)}</div>${htmlRows(section.rows, true)}</td></tr>`).join("\n")}
+${json ? `<tr><td style="padding:8px 24px 24px;"><div style="font-size:13px;font-weight:600;color:#8c7e6a;text-transform:uppercase;letter-spacing:0.06em;margin-bottom:6px;">Full diagnostics (JSON)</div><div style="font-family:ui-monospace,Menlo,Consolas,monospace;font-size:12px;line-height:1.5;background:#f5f0e8;border-radius:4px;padding:10px 12px;white-space:pre-wrap;word-break:break-all;overflow-wrap:anywhere;hyphens:none;-webkit-hyphens:none;">${escapeHtml(json)}</div></td></tr>` : ""}
 </table>
+</td></tr></table>
 </body></html>`;
 
 	return { subject: REPORT_SUBJECT, text, html };

@@ -6,6 +6,8 @@ export type ReportEnv = {
 	TURNSTILE_SECRET?: string;
 	REPORT_FROM?: string;
 	REPORT_TO?: string;
+	/** Reply-To when the visitor gives no email. Without it, those reports have no Reply-To. */
+	REPORT_NO_REPLY?: string;
 	/** Optional. Production reports CC this address only when it is set. */
 	REPORT_CC?: string;
 	REPORT_PRODUCTION_HOST?: string;
@@ -99,14 +101,15 @@ export async function sendProblemReport(
 		};
 	}
 
-	const email = data.email || undefined;
+	// The visitor's email when given, otherwise the configured no-reply address.
+	const replyTo = data.email || env.REPORT_NO_REPLY || undefined;
 	try {
 		// send() throws on every failure. The local simulator returns no messageId, so success does not depend on one.
 		const sent = await env.EMAIL.send({
 			from: { email: env.REPORT_FROM, name: "Trask River Cam" },
 			to,
 			...(cc ? { cc } : {}),
-			...(email ? { replyTo: email } : {}),
+			...(replyTo ? { replyTo } : {}),
 			...buildReportEmail({ data, hostname: services.hostname, receivedAt: new Date() }),
 		});
 		// The message ID finds the send in the Email Sending dashboard. Report text never reaches the logs.

@@ -12,6 +12,7 @@ export const reportProblem = form(problemReportSchema, async (data) => {
 			EMAIL: env.EMAIL,
 			REPORT_FROM: env.REPORT_FROM,
 			REPORT_TO: env.REPORT_TO,
+			REPORT_NO_REPLY: env.REPORT_NO_REPLY,
 			REPORT_PRODUCTION_HOST: env.REPORT_PRODUCTION_HOST,
 			TURNSTILE_SECRET,
 			REPORT_CC,
