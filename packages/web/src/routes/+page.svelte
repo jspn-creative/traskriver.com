@@ -4,7 +4,11 @@
 	import RiverConditions from '$lib/components/RiverConditions.svelte';
 	import FishRunStatus from '$lib/components/FishRunStatus.svelte';
 	import { Drawer, DrawerContent } from '$lib/components/ui/drawer';
+	import ProblemReport from '$lib/components/ProblemReport.svelte';
+	import { overflowFade } from '$lib/attachments/overflow-fade';
+	import { MessageSquareWarning } from '@lucide/svelte';
 	import type { StreamDiagnostic } from '$lib/stream-diagnostics';
+	import { collectEnvironmentDiagnostics, type RecentPlayerEvent } from '$lib/problem-report';
 	import * as env from '$env/static/public';
 	import posthog from 'posthog-js';
 	import { browser } from '$app/environment';
@@ -149,7 +153,56 @@
 		clearStartupTrace();
 	};
 
+	// The problem report carries the last few player events and a count of each type. Nothing here is sent anywhere until a visitor submits a report.
+	const RECENT_EVENT_LIMIT = 15;
+	let recentPlayerEvents: RecentPlayerEvent[] = [];
+	const playerEventCounts: Record<string, number> = {};
+	let player = $state<ReturnType<typeof VideoPlayer>>();
+	let problemReport = $state<ReturnType<typeof ProblemReport>>();
+
+	const recordPlayerEvent = (diagnostic: StreamDiagnostic) => {
+		playerEventCounts[diagnostic.type] = (playerEventCounts[diagnostic.type] ?? 0) + 1;
+		const errorDetail =
+			diagnostic.type.includes('error') || diagnostic.type.startsWith('startup_')
+				? diagnostic.detail
+				: undefined;
+		recentPlayerEvents = [
+			...recentPlayerEvents.slice(1 - RECENT_EVENT_LIMIT),
+			{
+				type: diagnostic.type,
+				at: new Date().toISOString(),
+				...(errorDetail ? { detail: errorDetail } : {})
+			}
+		];
+	};
+
+	const collectReportDiagnostics = () => ({
+		...collectEnvironmentDiagnostics(),
+		stream: {
+			status: statusLabel,
+			phase,
+			buffering: streamBuffering,
+			stream_session_id: streamSessionId,
+			page_elapsed_seconds: Math.round((Date.now() - pageLoadTime) / 1000),
+			manual_retries: playerKey,
+			live_src: env.PUBLIC_STREAM_HLS_URL
+		},
+		player: player?.getReportState() ?? null,
+		player_event_counts: playerEventCounts,
+		recent_player_events: recentPlayerEvents
+	});
+
+	// The conditions panel scrolls inside the drawer content on desktop and mobile alike, so one fade covers both.
+	const sidebarFade = overflowFade({ axis: 'y' });
+
+	const openProblemReport = () => {
+		// The mobile drawer is modal and keeps focus inside itself, so it closes before the report opens.
+		if (drawerDirection === 'bottom') drawerOpen = false;
+		problemReport?.open();
+	};
+
 	const captureStreamDiagnostic = (diagnostic: StreamDiagnostic) => {
+		recordPlayerEvent(diagnostic);
 		if (
 			playbackConfirmed &&
 			diagnostic.type !== 'playback_confirmed' &&
@@ -309,6 +362,7 @@
 		<div class="absolute inset-0 z-0 overflow-hidden">
 			{#key playerKey}
 				<VideoPlayer
+					bind:this={player}
 					liveSrc={env.PUBLIC_STREAM_HLS_URL}
 					class="relative h-full w-full"
 					onPlaying={onPlaybackStart}
@@ -461,7 +515,9 @@
 			modal={drawerDirection === 'bottom'}
 			dismissible={drawerDirection === 'bottom'}
 		>
+			<!-- The desktop sidebar is not modal, so it must not trap keyboard focus away from the rest of the page. -->
 			<DrawerContent
+				trapFocus={drawerDirection === 'bottom'}
 				style={drawerDirection === 'right'
 					? `width: ${sidebarWidth}; min-width: ${sidebarWidth}`
 					: ''}
@@ -469,7 +525,7 @@
 					? 'top-0 right-0 mt-0 h-full rounded-none transition-all! duration-1000! ease-[cubic-bezier(0.16,1,0.3,1)]'
 					: 'max-h-[85vh]'}"
 			>
-				<div class="flex min-w-0 flex-1 flex-col">
+				<div {@attach sidebarFade} class="flex min-w-0 flex-1 flex-col">
 					<div class="px-5 pt-8 pb-6 md:px-12 md:pt-16 md:pb-8">
 						<h2 class="font-display text-3xl font-semibold tracking-tight text-primary">
 							Trask River Cam
@@ -482,8 +538,34 @@
 					<RiverConditions />
 					<LocalWeather />
 					<FishRunStatus />
+					<div class="mt-auto border-t border-sepia px-5 py-5 md:px-12">
+						<button
+							type="button"
+							class="cursor-pointer text-xs text-secondary underline decoration-sepia underline-offset-4 transition-colors hover:text-primary hover:decoration-secondary"
+							onclick={openProblemReport}
+						>
+							Report a problem
+						</button>
+					</div>
 				</div>
 			</DrawerContent>
 		</Drawer>
 	</aside>
 </div>
+
+<!-- Bottom-left stays clear of the fullscreen control (bottom-right of the video), the desktop sidebar (right), and the centered mobile Conditions button. The mobile drawer covers it, and the link at the end of the panel takes over there. -->
+<button
+	type="button"
+	aria-label="Report a problem"
+	class="group fixed bottom-[max(--spacing(4),env(safe-area-inset-bottom))] left-[max(--spacing(4),env(safe-area-inset-left))] z-40 inline-flex h-11 min-w-11 cursor-pointer items-center justify-center rounded-full border border-light/15 bg-primary/70 px-3 text-light shadow-lg backdrop-blur-md transition-colors hover:bg-primary/90 focus-visible:bg-primary/90 focus-visible:ring-2 focus-visible:ring-light/60 focus-visible:outline-none md:bottom-6 md:left-6"
+	onclick={openProblemReport}
+>
+	<MessageSquareWarning class="size-5 shrink-0" aria-hidden="true" />
+	<!-- Hover applies only on devices that can hover, so touch screens keep the icon-only button. -->
+	<span
+		class="max-w-0 overflow-hidden text-xs font-medium tracking-ui whitespace-nowrap opacity-0 transition-[max-width,opacity,margin] duration-300 ease-out group-hover:ml-2 group-hover:max-w-40 group-hover:opacity-100 group-focus-visible:ml-2 group-focus-visible:max-w-40 group-focus-visible:opacity-100 motion-reduce:transition-none"
+		>Report a problem</span
+	>
+</button>
+
+<ProblemReport bind:this={problemReport} collectDiagnostics={collectReportDiagnostics} />

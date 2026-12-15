@@ -15,5 +15,8 @@ declare module '$env/static/public' {
 }
 
 declare namespace App {
-	// Platform env bindings removed — no KV or relay secrets needed.
+	interface Platform {
+		env: Env;
+		ctx: ExecutionContext;
+	}
 }

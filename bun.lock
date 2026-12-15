@@ -40,11 +40,13 @@
       "name": "@traskriver/web",
       "version": "0.0.1",
       "dependencies": {
+        "@better-captcha/svelte": "^0.8.0",
         "@fontsource-variable/dm-sans": "^5.2.8",
         "@fontsource-variable/syne": "^5.2.7",
         "hls.js": "^1.6.16",
         "posthog-js": "^1.369.0",
         "posthog-node": "^5.29.2",
+        "valibot": "^1.5.0",
         "vidstack": "^0.6.15",
       },
       "devDependencies": {
@@ -74,6 +76,10 @@
     },
   },
   "packages": {
+    "@better-captcha/core": ["@better-captcha/core@0.8.0", "", {}, "sha512-zNNVu2qP6sh0VXHtvHEaVy3nOs2d2R5+eUQIiQKUZIqle/rE3Yfjn4QQXlEmgc6hbAZNxLJIjBrP6N04qVQ28w=="],
+
+    "@better-captcha/svelte": ["@better-captcha/svelte@0.8.0", "", { "dependencies": { "@better-captcha/core": "^0.8.0" }, "peerDependencies": { "svelte": "^5.0.0" } }, "sha512-y/MDs7e8jyvz1aqH71nfUO8QWt+0LTxwYnGVNSq1qQZEP+YSBgc7EgJdtPakHWad1w+WAbTwcnCxhgypuOiYlw=="],
+
     "@cloudflare/kv-asset-handler": ["@cloudflare/kv-asset-handler@0.4.2", "", {}, "sha512-SIOD2DxrRRwQ+jgzlXCqoEFiKOFqaPjhnNTGKXSRLvp1HiOvapLaFG2kEr9dYQTYe8rKrd9uvDUzmAITeNyaHQ=="],
 
     "@cloudflare/unenv-preset": ["@cloudflare/unenv-preset@2.15.0", "", { "peerDependencies": { "unenv": "2.0.0-rc.24", "workerd": "1.20260301.1 || ~1.20260302.1 || ~1.20260303.1 || ~1.20260304.1 || >1.20260305.0 <2.0.0-0" }, "optionalPeers": ["workerd"] }, "sha512-EGYmJaGZKWl+X8tXxcnx4v2bOZSjQeNI5dWFeXivgX9+YCT69AkzHHwlNbVpqtEUTbew8eQurpyOpeN8fg00nw=="],
@@ -739,6 +745,8 @@
     "unenv": ["unenv@2.0.0-rc.24", "", { "dependencies": { "pathe": "^2.0.3" } }, "sha512-i7qRCmY42zmCwnYlh9H2SvLEypEFGye5iRmEMKjcGi7zk9UquigRjFtTLz0TYqr0ZGLZhaMHl/foy1bZR+Cwlw=="],
 
     "uuid": ["uuid@11.1.0", "", { "bin": { "uuid": "dist/esm/bin/uuid" } }, "sha512-0/A9rDy9P7cJ+8w1c9WD9V//9Wj15Ce2MPz8Ri6032usz+NfePxx5AcN3bN+r6ZL6jEo066/yNYB3tn4pQEx+A=="],
+
+    "valibot": ["valibot@1.6.0", "", { "peerDependencies": { "typescript": ">=5" }, "optionalPeers": ["typescript"] }, "sha512-r8Cpu38zehdfONp8KbtWDDAFR3S3sklmSm0hAn61yC5WUKJvMr4LTds+c3kQqkjw4bKliHlo29doqZk0mbiTXQ=="],
 
     "vaul-svelte": ["vaul-svelte@1.0.0-next.7", "", { "dependencies": { "runed": "^0.23.2", "svelte-toolbelt": "^0.7.1" }, "peerDependencies": { "svelte": "^5.0.0" } }, "sha512-7zN7Bi3dFQixvvbUJY9uGDe7Ws/dGZeBQR2pXdXmzQiakjrxBvWo0QrmsX3HK+VH+SZOltz378cmgmCS9f9rSg=="],
 

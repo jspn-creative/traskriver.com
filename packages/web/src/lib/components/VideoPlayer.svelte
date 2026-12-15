@@ -50,6 +50,54 @@
 	let isDegraded = $state(false);
 	let playerKey = $state(0);
 	let remountTimeout: ReturnType<typeof setTimeout> | undefined;
+	// The problem report reads these through getReportState(). They are not reactive because nothing renders them.
+	let activeHls: unknown;
+	let playbackEngine: 'native' | 'hls.js' = 'native';
+
+	type HlsReportLike = {
+		currentLevel?: number;
+		levels?: Array<{ bitrate?: number; width?: number; height?: number }>;
+		bandwidthEstimate?: number;
+		latency?: number;
+	};
+
+	/** Live player state for the problem report. Keep it in step with the player: when playback, buffering, or error handling changes, report the new state here too. */
+	export function getReportState() {
+		const hls = activeHls as HlsReportLike | undefined;
+		const level =
+			hls && typeof hls.currentLevel === 'number' ? hls.levels?.[hls.currentLevel] : undefined;
+		const round = (value: unknown, digits = 0) =>
+			typeof value === 'number' && Number.isFinite(value) ? Number(value.toFixed(digits)) : null;
+		return {
+			engine: playbackEngine,
+			playing: isPlaying,
+			error: hasError,
+			degraded: isDegraded,
+			auto_remounts: playerKey,
+			media: video
+				? {
+						...readVideoSnapshot(video),
+						bufferedEnd: readBufferedEnd(video),
+						bufferAheadSeconds: round(
+							(readBufferedEnd(video) ?? Number.NaN) - Number(video.currentTime),
+							2
+						),
+						...readMediaError(video)
+					}
+				: null,
+			hls: hls
+				? {
+						...readHlsState(hls),
+						level_bitrate_kbps: level?.bitrate ? Math.round(level.bitrate / 1000) : null,
+						level_resolution: level?.width ? `${level.width}×${level.height}` : null,
+						bandwidth_estimate_kbps: hls.bandwidthEstimate
+							? Math.round(hls.bandwidthEstimate / 1000)
+							: null,
+						latency_seconds: round(hls.latency, 2)
+					}
+				: null
+		};
+	}
 
 	const snapshot = (
 		el: NativeVideoElement | null,
@@ -430,6 +478,8 @@
 				}
 			});
 			hlsInstance = hls;
+			activeHls = hls;
+			playbackEngine = 'hls.js';
 			const Events = Hls.Events;
 
 			const onManifestParsed = (_event: string, data: { levels?: unknown[] }) => {
@@ -467,6 +517,7 @@
 			hls.loadSource(liveSrc);
 
 			teardownHls = () => {
+				if (activeHls === hls) activeHls = undefined;
 				hls.off(Events.MANIFEST_PARSED, onManifestParsed);
 				hls.off(Events.LEVEL_LOADED, onLevelLoaded);
 				hls.off(Events.ERROR, onHlsError);
@@ -477,6 +528,7 @@
 		const setup = async () => {
 			isPlaying = false;
 			hasError = false;
+			playbackEngine = 'native';
 			el.crossOrigin = 'anonymous';
 			el.muted = true;
 			el.playsInline = true;
